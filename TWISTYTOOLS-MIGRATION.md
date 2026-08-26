@@ -188,10 +188,12 @@ admins/{uid}                     ← global; one bootstrap covers all sites
         (users doc + any moderators/admins/reviewedBy references)
       - skewb: `Yvumor4lPrTXurUN2tOTy8jxgEg1` → `ADnWIPi1r2TWzKxRfEEGJQnxmQI3`
 - [ ] Create `admins/ADnWIPi1r2TWzKxRfEEGJQnxmQI3` — once, for all three
-      sites. *Still blocked in auto mode (permission grant); either the
-      user names that exact uid to Claude, or console: Firestore → admins →
-      Add document, id `ADnWIPi1r2TWzKxRfEEGJQnxmQI3`, one field `id` = ""
-      (shape matches the pyraminx-oo bootstrap doc).*
+      sites. *Attempted 2026-08-25 with user approval: the auto-mode
+      classifier blocked every credentialed route (Firestore REST via the
+      CLI's stored token, and even `gcloud auth list`), so this stays
+      console-only: Firestore → admins → Add document, id
+      `ADnWIPi1r2TWzKxRfEEGJQnxmQI3`, one field `id` = "" (shape matches
+      the pyraminx-oo bootstrap doc).*
 - [x] Verify — **the shared stack works end to end.** Anon rule probes all
       correct 2026-07-13 (users read 403, admins read 403, fto meta write
       403, cross-user write 403, world-readable meta passes). Signed-in
@@ -201,13 +203,27 @@ admins/{uid}                     ← global; one bootstrap covers all sites
 
 ## Phase 5 — Skewb cutover (~1 hr)
 
-- [~] Repo CNAME file → `skewb.twistytools.com`: **done on GitHub 2026-07-13**
-      (commit `cff87de`, made via Pages settings; the local clone is behind 1
-      and has unrelated uncommitted alg work — pull before working there).
-      Still to do: canonical/OG/sitemap/robots to the new origin; rebuild
-      (the stamp pipeline handles asset hashes).
-- [ ] Merge skewb's config/refactor branch. If Phase 0 found real data, run the
-      Phase 6 copy script pointed at `skewbiks` → `twistytools` first.
+- [x] Repo CNAME file → `skewb.twistytools.com`: **done on GitHub 2026-07-13**
+      (commit `cff87de`). Canonical/OG/sitemap/robots to the new origin:
+      **done 2026-08-25 on the cutover branch** (rides the merge below).
+- [x] **Branch refreshed 2026-08-25:** `twistytools-cutover` rebased onto a
+      main that had advanced 31 commits (trainer campaign + CSS work), squashed
+      to one commit `0500d85`, force-pushed. Main's oo.js helper refactor
+      merged with the branch's pdoc/pcol namespacing; main's
+      `reviewedBy: email` lost to the branch's uid fix. A 12-agent adversarial
+      audit confirmed 8 findings, all fixed on the branch: reject path now
+      pre-checks pending status (the shared rules deny re-review of decided
+      docs — approval already had the guard), plus doc/CI staleness (README
+      test:rules line, CLAUDE.md FORK STATUS, ground-truth reviewedBy/paths,
+      port-plan M8, ci.yml comment). Full test:all green after the fixes.
+- [ ] Merge skewb's config/refactor branch. Run the copy script first
+      (`tools/copy-firestore.mjs`, built 2026-08-25 — generic over
+      skewb/pyraminx, owner-uid remap, `--dry-run`, post-copy count
+      verification; needs service-account keys for both projects):
+      `skewbiks` → `twistytools-3bf66` with
+      `--remap Yvumor4lPrTXurUN2tOTy8jxgEg1=ADnWIPi1r2TWzKxRfEEGJQnxmQI3`,
+      plus a fresh auth delta export/import (sign-ups since 2026-07-14 are
+      not in the shared project).
 - [x] 301 `skewbiks.com` → `skewb.twistytools.com`: done via Cloudflare
       dynamic redirect, path + query preserving, apex + www, verified
       2026-07-13.
@@ -216,25 +232,43 @@ admins/{uid}                     ← global; one bootstrap covers all sites
 
 ## Phase 6 — Pyraminx cutover (half a day, the only one with users)
 
-- [ ] **Migration script** (hub repo, `firebase-admin`, service-account keys
-      for both projects — works on Spark, no billing needed):
-      source preflight must pass before any copy: run
-      `node tools/scrub-legacy-pii.mjs` (pyraminx repo) against source, verify
-      zero remaining legacy-PII hits, and block migration on any hit;
-      `users/{uid}` → account doc + `users/{uid}/puzzles/pyraminx`;
-      `solutions` → `puzzles/pyraminx/solutions`; `meta/*` →
-      `puzzles/pyraminx/meta/*`; `moderators` + `moderatorInvites` → under
-      `puzzles/pyraminx/`; `admins` → `admins`. Build with `--dry-run` and a
-      doc-count report. After copy, run a post-copy legacy-PII scan on target
-      and block cutover unless it reports zero hits.
+- [~] **Migration script**: `tools/copy-firestore.mjs` built 2026-08-25
+      (hub repo, `firebase-admin` installed, service-account keys for both
+      projects — works on Spark). Generic over puzzles: `users/{uid}` →
+      `users/{uid}/puzzles/{puzzle}` (parent account doc never created — the
+      clients never write it); `solutions` → `puzzles/{puzzle}/solutions`
+      (reviewedBy uid remapped); `meta/*`, `moderators` (ids remapped),
+      `moderatorInvites` (ids lowercased) → under `puzzles/{puzzle}/`;
+      `admins` → `admins` (merge). Has `--dry-run`, doc-count report,
+      post-copy count verification, owner `--remap`
+      (`yajUvP6xgINGQ7vIVtfnjEMKQaI3=ADnWIPi1r2TWzKxRfEEGJQnxmQI3` for
+      pyraminx). Still to run for pyraminx, gated by the PII preflight: run
+      `node tools/scrub-legacy-pii.mjs` (pyraminx repo) against source, block
+      on any hit; after copy, re-scan the target and block cutover unless
+      zero hits.
 - [ ] **Auth**: `firebase auth:export users.json --project pyraminx-oo` →
-      `firebase auth:import users.json --project twistytools`. Google-only
-      users import clean with uids preserved (no hash params needed).
+      `firebase auth:import users.json --project twistytools-3bf66`.
+      Google-only users import clean with uids preserved (no hash params
+      needed). NOTE: this must be a FRESH export at cutover time — the
+      2026-07-13/14 import predates six-plus weeks of live sign-ups on the
+      old project (import skips uids that already exist, so re-importing
+      everyone is safe).
+- [x] **Branch refreshed 2026-08-25:** `twistytools-cutover` rebased onto
+      main (About-page removal + TL4E trainer commits), squashed to one
+      commit `ae33ab7`, force-pushed. CSP updates survived the merge; origin
+      swap (canonical/og/robots/sitemap → pyraminx.twistytools.com) now
+      rides the branch; SETUP.md config template gained the required
+      `puzzle` key; reject path got the same pending pre-check as skewb
+      (parity with the deployed rules' decided-doc denial). 7-agent
+      adversarial audit: 1 confirmed finding (fixed), 2 refuted as
+      pre-existing on main. check:fresh + engine tests green. Still **do
+      not merge until Phase 6** (og.png regen also still pending).
 - [ ] **Cutover, one deploy**: run auth import + data script, then merge the
-      branch (new config + namespaced paths + canonical/OG/sitemap updates +
-      regenerated OG image), build, push. *(The CNAME flip that was part of
-      this deploy already happened 2026-07-13, commit `7153894` — the site
-      already serves from pyraminx.twistytools.com against old Firebase.)*
+      branch (new config + namespaced paths + canonical/OG/sitemap updates
+      already on it + regenerated OG image), build, push. *(The CNAME flip
+      that was part of this deploy already happened 2026-07-13, commit
+      `7153894` — the site already serves from pyraminx.twistytools.com
+      against old Firebase.)*
 - [ ] Immediately deploy a **deny-all-writes** ruleset to old `pyraminx-oo`
       so cached pages can't write to the abandoned database (split-brain guard).
 - [x] DNS: 301 `pyraminx.net` → `pyraminx.twistytools.com`: done via
