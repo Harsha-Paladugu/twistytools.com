@@ -4,89 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TwistyTools</title>
-<meta name="description" content="Tools for solving twisty puzzles: the Pyraminx, the Skewb, and the Face-Turning Octahedron. Solutions, solvers, trainers, and algorithm sheets.">
+<meta name="description" content="Free solvers, trainers, and algorithm sheets for the Pyraminx, Skewb, and FTO, plus historical WCA statistics.">
 <link rel="canonical" href="https://twistytools.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TwistyTools">
 <meta property="og:title" content="TwistyTools">
-<meta property="og:description" content="Tools for solving twisty puzzles: the Pyraminx, the Skewb, and the Face-Turning Octahedron.">
+<meta property="og:description" content="Free solvers, trainers, and algorithm sheets for the Pyraminx, Skewb, and FTO, plus historical WCA statistics.">
 <meta property="og:url" content="https://twistytools.com/">
 <meta name="theme-color" content="#0e1420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.cubing.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.cubing.net/v0/css/@cubing/icons/css">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="%230e1420"/><polygon points="32,8 50,36 14,36" fill="%23f2cf3c"/><rect x="12" y="42" width="15" height="15" rx="2" fill="%233a7fe8"/><polygon points="45,40 55,50 45,60 35,50" fill="%23e8473d"/></svg>'>
 <style>
 :root{
-  --ink:#0e1420; --panel:#19222f; --panel2:#1f2a3a;
-  --line:rgba(174,190,214,.14); --line2:rgba(174,190,214,.26);
-  --txt:#e8edf6; --mut:#9fadc4; --dim:#6c7a92;
-  --green:#3fbf52; --red:#e8473d; --blue:#3a7fe8; --yellow:#f2cf3c;
+  --ink:#0e1420; --panel:#151d29;
+  --line:rgba(174,190,214,.12);
+  --txt:#e8edf6; --mut:#a3b0c5; --dim:#8592a8;
   --disp:'Bricolage Grotesque',system-ui,sans-serif;
   --body:'Instrument Sans',system-ui,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{background:var(--ink)}
-body{margin:0;font-family:var(--body);color:var(--txt);background:
-  radial-gradient(1200px 500px at 85% -10%, rgba(58,127,232,.08), transparent 60%),
-  radial-gradient(900px 480px at -10% 8%, rgba(63,191,82,.06), transparent 55%),
-  var(--ink);min-height:100vh;font-size:15.5px;line-height:1.55}
-a:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
-.page{max-width:980px;margin:0 auto;padding:30px 24px 80px}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:52px 0 46px}
-.heromark{filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));animation:herofloat 6s ease-in-out infinite}
-@keyframes herofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media(prefers-reduced-motion:reduce){.heromark{animation:none}}
-.wordmarkbig{font-family:var(--disp);font-weight:800;font-size:clamp(32px,6vw,54px);letter-spacing:.02em;margin:16px 0 0;line-height:1}
-.wordmarkbig b{color:var(--yellow);font-weight:800}
-.tagline{color:var(--mut);font-size:clamp(15px,2.2vw,18px);margin:10px 0 0;max-width:38ch}
-.sitegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 30px}
-@media(max-width:700px){.sitegrid{grid-template-columns:1fr}}
-.sitecard{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 18px;text-decoration:none;color:var(--txt);transition:border-color .15s, transform .15s, background .15s}
-.sitecard:hover{border-color:var(--line2);transform:translateY(-3px);background:var(--panel2)}
-.sitecard .mark{width:26px;height:24px}
-.sitecard.pyraminx .mark{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(135deg,var(--yellow),var(--green))}
-.sitecard.skewb .mark{clip-path:polygon(8% 8%,92% 8%,92% 92%,8% 92%);background:linear-gradient(135deg,var(--blue),var(--green))}
-.sitecard.fto .mark{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,var(--red),var(--yellow))}
-.sitecard h2{font-family:var(--disp);font-weight:700;font-size:19px;margin:4px 0 0}
-.sitecard p{color:var(--mut);margin:0;font-size:14px;line-height:1.45;flex:1}
-.sitecard .go{color:var(--yellow);font-weight:600;font-size:13.5px;margin-top:2px}
-.footline{color:var(--dim);font-size:13.5px;margin:0;text-align:center}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:var(--body);color:var(--txt);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;background:
+  radial-gradient(700px 380px at 50% -6%, rgba(58,127,232,.10), transparent 70%),
+  var(--ink)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:880px;margin:0 auto;padding:64px 24px 40px}
+
+/* title */
+.title{display:flex;flex-direction:column;align-items:center;gap:18px;margin:0 0 48px}
+.title svg{display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.title h1{font-family:var(--disp);font-weight:800;font-size:clamp(38px,7vw,56px);letter-spacing:-.015em;line-height:1;margin:0}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0;padding:0;list-style:none}
+@media(max-width:640px){.tiles{grid-template-columns:1fr;gap:12px}}
+.tile{--tint:color-mix(in srgb,var(--accent) 14%,transparent);
+  position:relative;display:flex;align-items:center;gap:20px;height:100%;padding:22px 24px;border-radius:18px;text-decoration:none;color:var(--txt);
+  background:linear-gradient(135deg,var(--tint),transparent 55%),var(--panel);
+  border:1px solid var(--line);transition:border-color .18s,transform .18s,box-shadow .18s}
+.tile:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-3px);box-shadow:0 14px 34px -14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.icon{flex:none;width:68px;height:68px;border-radius:16px;display:grid;place-items:center;font-size:40px;line-height:1;color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--ink));border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.icon .cubing-icon:before{vertical-align:0}
+.text{flex:1;min-width:0}
+.tile h2{font-family:var(--disp);font-weight:700;font-size:22px;line-height:1.15;margin:0 0 4px}
+.tile p{margin:0;color:var(--mut);font-size:14.5px}
+.tile .url{display:block;margin-top:8px;color:var(--dim);font-size:13px}
+.arrow{flex:none;color:var(--dim);font-size:20px;transition:color .18s,transform .18s}
+.tile:hover .arrow{color:var(--accent);transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.tile,.arrow{transition:none}.tile:hover,.tile:hover .arrow{transform:none}}
+@media(max-width:400px){.tile{gap:16px;padding:18px}.icon{width:56px;height:56px;font-size:32px}.arrow{display:none}}
+.pyraminx{--accent:#f2cf3c}
+.skewb{--accent:#3a7fe8}
+.fto{--accent:#e8473d}
+.stats{--accent:#3fbf52}
+
+footer{text-align:center;color:var(--dim);font-size:14px;padding:24px 24px 36px}
 </style>
 </head>
 <body>
-<main class="page">
-  <section class="hero">
-    <svg class="heromark" width="132" height="110" viewBox="0 0 132 110" aria-hidden="true">
+<main>
+  <header class="title">
+    <svg width="88" height="74" viewBox="0 0 132 110" aria-hidden="true">
       <polygon points="36,6 66,54 6,54" fill="#f2cf3c"/>
       <rect x="20" y="64" width="40" height="40" rx="4" fill="#3a7fe8"/>
       <polygon points="98,42 126,74 98,106 70,74" fill="#e8473d"/>
     </svg>
-    <h1 class="wordmarkbig">TWISTYTOOLS<b>.com</b></h1>
-    <p class="tagline">Tools for solving twisty puzzles.</p>
-  </section>
-  <section class="sitegrid">
-    <a class="sitecard pyraminx" href="https://pyraminx.twistytools.com">
-      <span class="mark" aria-hidden="true"></span>
-      <h2>Pyraminx</h2>
-      <p>The best human solutions, a method solver, a case trainer, and an algorithm sheet.</p>
-      <span class="go">pyraminx.twistytools.com &rarr;</span>
-    </a>
-    <a class="sitecard skewb" href="https://skewb.twistytools.com">
-      <span class="mark" aria-hidden="true"></span>
-      <h2>Skewb</h2>
-      <p>Best human solutions for every position, plus a solver, a trainer, and an algorithm sheet.</p>
-      <span class="go">skewb.twistytools.com &rarr;</span>
-    </a>
-    <a class="sitecard fto" href="https://fto.twistytools.com">
-      <span class="mark" aria-hidden="true"></span>
-      <h2>FTO</h2>
-      <p>An algorithm sheet, a case trainer, and a step-by-step method solver for the Face-Turning Octahedron.</p>
-      <span class="go">fto.twistytools.com &rarr;</span>
-    </a>
-  </section>
-  <p class="footline">Three puzzles, one toolbox. Free in your browser.</p>
+    <h1>TwistyTools</h1>
+  </header>
+
+  <ul class="tiles">
+    <li>
+      <a class="tile pyraminx" href="https://pyraminx.twistytools.com">
+        <span class="icon" aria-hidden="true"><span class="cubing-icon event-pyram"></span></span>
+        <span class="text">
+          <h2>Pyraminx</h2>
+          <p>Solutions, a solver, a trainer, and algorithms.</p>
+          <span class="url">pyraminx.twistytools.com</span>
+        </span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+    <li>
+      <a class="tile skewb" href="https://skewb.twistytools.com">
+        <span class="icon" aria-hidden="true"><span class="cubing-icon event-skewb"></span></span>
+        <span class="text">
+          <h2>Skewb</h2>
+          <p>Solutions, a solver, a trainer, and algorithms.</p>
+          <span class="url">skewb.twistytools.com</span>
+        </span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+    <li>
+      <a class="tile fto" href="https://fto.twistytools.com">
+        <span class="icon" aria-hidden="true"><span class="cubing-icon unofficial-fto"></span></span>
+        <span class="text">
+          <h2>FTO</h2>
+          <p>A solver, a trainer, and algorithms.</p>
+          <span class="url">fto.twistytools.com</span>
+        </span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+    <li>
+      <a class="tile stats" href="https://statistics.twistytools.com">
+        <span class="icon" aria-hidden="true"><span class="cubing-icon event-333"></span></span>
+        <span class="text">
+          <h2>Statistics</h2>
+          <p>Historical WCA rankings and records.</p>
+          <span class="url">statistics.twistytools.com</span>
+        </span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+  </ul>
 </main>
+<footer>Made by Harsha Paladugu</footer>
 </body>
 </html>
